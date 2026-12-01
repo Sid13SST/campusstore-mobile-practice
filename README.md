@@ -13,6 +13,7 @@ using only Class 1 and Class 2 concepts.
 | --- | --- | --- |
 | `assignment-1` | Static home shell | Done |
 | `assignment-2` | Controlled search and category grid | Done |
+| `assignment-3` | Category navigation with dynamic route | Done |
 
 ## A1: Static home shell
 
@@ -33,6 +34,15 @@ using only Class 1 and Class 2 concepts.
 - Home renders the grid with `categories.map` (key = `category.id`) in two columns using `flexWrap`.
 - Tapping a card shows an `Alert` with that category's name (navigation comes in A3).
 - If a category image fails to load, the card shows an accessible letter fallback.
+
+## A3: Category navigation with dynamic route
+
+- `src/app/_layout.tsx` is the root `Stack`; `src/app/(tabs)/_layout.tsx` keeps the native Home/Explore tabs.
+- One dynamic screen, `src/app/category/[id].tsx`, serves every category (no per-category files).
+- Home uses `useRouter()` and `router.push({ pathname: '/category/[id]', params: { id: category.id } })`.
+- The category screen reads `id` with typed `useLocalSearchParams<{ id: string }>()` and looks it up with `categories.find(...)`.
+- Header title is `category?.name ?? 'Category'`; a "Products coming next" placeholder is shown.
+- An unknown ID such as `/category/999` shows "Category not found" with a Back to Home button, without crashing.
 
 ## How to run
 
