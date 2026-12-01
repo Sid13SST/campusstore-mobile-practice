@@ -14,6 +14,7 @@ using only Class 1 and Class 2 concepts.
 | `assignment-1` | Static home shell | Done |
 | `assignment-2` | Controlled search and category grid | Done |
 | `assignment-3` | Category navigation with dynamic route | Done |
+| `assignment-4` | Typed products and reusable ProductCard | Done |
 
 ## A1: Static home shell
 
@@ -43,6 +44,18 @@ using only Class 1 and Class 2 concepts.
 - The category screen reads `id` with typed `useLocalSearchParams<{ id: string }>()` and looks it up with `categories.find(...)`.
 - Header title is `category?.name ?? 'Category'`; a "Products coming next" placeholder is shown.
 - An unknown ID such as `/category/999` shows "Category not found" with a Back to Home button, without crashing.
+
+## A4: Typed products and reusable ProductCard
+
+- `src/data/products.ts` exports the `Product` type and 14 campus products across 5 categories (2 or more each).
+- Every `product.categoryId` points to a real `category.id`. `price` is a number; `₹` is added in the UI.
+- `src/components/ProductCard.tsx` takes `product: Product` and `onAdd: (product: Product) => void`, and shows
+  image (with fallback), name (max 2 lines), pack size, `₹` price and an ADD button.
+- The category screen uses `products.filter((product) => product.categoryId === id)` and renders cards with
+  `ScrollView` + `map` (key = `product.id`).
+- ADD shows a product-specific "Cart coming soon" alert. There is no cart state, counter or storage.
+- `lab-gear` intentionally has no products yet, so its screen shows a "No products yet" message.
+- Unknown category IDs still show "Category not found".
 
 ## How to run
 
