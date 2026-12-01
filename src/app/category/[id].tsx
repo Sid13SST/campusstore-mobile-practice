@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '../../components/ProductCard';
@@ -31,38 +31,16 @@ export default function CategoryScreen() {
     }
   };
 
-  return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      {/* Header title: category name, or a fallback when it is not found */}
-      <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-
-      {category ? (
-        <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.title}>{category.name}</Text>
-          <Text style={styles.meta}>
-            {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} available
-          </Text>
-
-          {categoryProducts.length > 0 ? (
-            <View style={styles.grid}>
-              {categoryProducts.map((product) => (
-                <ProductCard key={product.id} product={product} onAdd={handleAdd} />
-              ))}
-            </View>
-          ) : (
-            <View style={styles.placeholderBox}>
-              <Text style={styles.placeholderTitle}>No products yet</Text>
-              <Text style={styles.placeholderText}>
-                {category.name} is being restocked. Please check again soon.
-              </Text>
-            </View>
-          )}
-        </ScrollView>
-      ) : (
-        <View style={styles.centered}>
+  // 1) Invalid id: the category does not exist at all.
+  if (!category) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+        <Stack.Screen options={{ title: 'Category' }} />
+        <View style={styles.notFound}>
+          <Text style={styles.notFoundCode}>404</Text>
           <Text style={styles.notFoundTitle}>Category not found</Text>
           <Text style={styles.notFoundText}>
-            No category matches the ID "{id ?? ''}". It may have been removed or the link is wrong.
+            No category matches the ID "{id ?? ''}". The link may be wrong or the category was removed.
           </Text>
           <Pressable
             style={styles.button}
@@ -73,7 +51,41 @@ export default function CategoryScreen() {
             <Text style={styles.buttonText}>Back to Home</Text>
           </Pressable>
         </View>
-      )}
+      </SafeAreaView>
+    );
+  }
+
+  // 2) Valid category: show its products in a two-column FlatList.
+  //    If the list is empty, FlatList shows ListEmptyComponent instead.
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+      <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
+
+      <FlatList
+        data={categoryProducts}
+        renderItem={({ item }) => <ProductCard product={item} onAdd={handleAdd} />}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        columnWrapperStyle={styles.row}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <View style={styles.listHeader}>
+            <Text style={styles.title}>{category.name}</Text>
+            <Text style={styles.count}>
+              {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} available
+            </Text>
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyBox}>
+            <Text style={styles.emptyTitle}>No products in {category.name} yet</Text>
+            <Text style={styles.emptyText}>
+              This category exists, but it is being restocked. Please check again soon or browse
+              another category.
+            </Text>
+          </View>
+        }
+      />
     </SafeAreaView>
   );
 }
@@ -83,49 +95,56 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F4F6FA',
   },
-  content: {
-    padding: 20,
+  listContent: {
+    flexGrow: 1,
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+  },
+  row: {
+    justifyContent: 'space-between',
+  },
+  listHeader: {
+    paddingTop: 20,
+    paddingBottom: 14,
   },
   title: {
     fontSize: 24,
     fontWeight: '800',
     color: '#1E3A5F',
   },
-  meta: {
-    fontSize: 13,
+  count: {
+    fontSize: 14,
     color: '#6B7280',
     marginTop: 4,
   },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    marginTop: 16,
-  },
-  placeholderBox: {
-    marginTop: 20,
-    padding: 16,
+  emptyBox: {
+    padding: 20,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFBEB',
     borderWidth: 1,
-    borderColor: '#E3E8EF',
+    borderColor: '#F5B700',
   },
-  placeholderTitle: {
+  emptyTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#1E3A5F',
+    color: '#92400E',
     marginBottom: 6,
   },
-  placeholderText: {
+  emptyText: {
     fontSize: 14,
     lineHeight: 20,
-    color: '#374151',
+    color: '#78350F',
   },
-  centered: {
+  notFound: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
+  },
+  notFoundCode: {
+    fontSize: 48,
+    fontWeight: '900',
+    color: '#FECDD3',
   },
   notFoundTitle: {
     fontSize: 22,
